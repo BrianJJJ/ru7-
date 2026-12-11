@@ -96,3 +96,4 @@ h1, .t-h1 { font-weight: 500; letter-spacing: -0.01em; }
 .kv dd .spark { max-width: 220px; }
 .kv-spark { display: inline-block; width: 120px; vertical-align: middle; margin-left: var(--s2); }
 .progress-pct { min-width: 4ch; text-align: right; }
+.progress-lbl { min-width: 12ch; }
