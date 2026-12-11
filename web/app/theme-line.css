@@ -13,7 +13,7 @@ h1, .t-h1 { font-weight: 500; letter-spacing: -0.01em; }
 :focus-visible { box-shadow: none; outline: 1px solid var(--primary); outline-offset: 2px; }
 
 /* Shell：透明頂列，一條底線；導覽改底線標示 */
-.topbar { background: color-mix(in srgb, var(--bg-000) 88%, transparent); backdrop-filter: none; padding: var(--s3) var(--s6); }
+.topbar { background: var(--bg-000); padding: var(--s3) var(--s6); }
 .brand { font-weight: 500; letter-spacing: 0.12em; }
 .nav { gap: var(--s4); }
 .nav a { padding: var(--s1) 0; border: 0; border-bottom: 1px solid transparent; color: var(--muted); }
@@ -31,7 +31,7 @@ h1, .t-h1 { font-weight: 500; letter-spacing: -0.01em; }
 .term-focus { border-color: var(--primary); box-shadow: none; }
 .term-bar { background: transparent; border: 0; padding: var(--s2) 0 var(--s3); }
 .term-ctrl { display: none; }
-.term-title { font-size: 11px; letter-spacing: 0.08em; text-transform: lowercase; }
+.term-title { font-size: 11px; letter-spacing: 0.08em; }
 .term-title .p-user { color: var(--muted); }
 .term-body { padding: 0; }
 .term-src { border-top: 0; padding: var(--s3) 0 0; font-size: 11px; opacity: 0.8; }
@@ -97,3 +97,4 @@ h1, .t-h1 { font-weight: 500; letter-spacing: -0.01em; }
 .kv-spark { display: inline-block; width: 120px; vertical-align: middle; margin-left: var(--s2); }
 .progress-pct { min-width: 4ch; text-align: right; }
 .progress-lbl { min-width: 12ch; }
+.stack > .metric { border-left: 0; padding-left: 0; }
