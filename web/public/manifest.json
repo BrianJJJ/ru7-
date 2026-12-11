@@ -1,0 +1,22 @@
+{
+  "name": "BULAII Console · 加密貨幣監控",
+  "short_name": "BULAII",
+  "description": "布萊的加密市場監控台：行情、OI、爆倉地圖、多空比、價格任務。",
+  "id": "/",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#06070d",
+  "theme_color": "#06070d",
+  "lang": "zh-Hant-TW",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Gate 偵測", "url": "/gate", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "任務板", "url": "/quests", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

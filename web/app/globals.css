@@ -185,3 +185,20 @@ a.btn-primary { color: #05080a; }
 .view-cond { margin: 0; color: var(--muted); }
 .spark { display: block; width: 100%; overflow: visible; }
 .view-meters { margin-top: var(--s4); }
+
+/* ══ 加入主畫面提示（底部浮層） ══ */
+.a2hs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; padding: 12px 12px calc(12px + env(safe-area-inset-bottom)); display: flex; justify-content: center; pointer-events: none; }
+.a2hs-card { pointer-events: auto; position: relative; width: 100%; max-width: 440px; padding: 20px; background: var(--bg-100); border: 1px solid var(--line-strong); color: var(--text); }
+.a2hs-x { position: absolute; top: 8px; right: 10px; background: none; border: 0; color: var(--muted); font-size: 22px; line-height: 1; cursor: pointer; padding: 6px; }
+.a2hs-head { display: flex; gap: 12px; align-items: center; padding-right: 24px; }
+.a2hs-icon { border-radius: 11px; flex: none; }
+.a2hs-title { margin: 0; font-size: 16px; line-height: 22px; font-weight: 700; }
+.a2hs-sub { margin: 2px 0 0; font-size: 13px; line-height: 18px; color: var(--muted); }
+.a2hs-steps { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 10px; font-size: 14px; line-height: 20px; }
+.a2hs-steps li { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.a2hs-n { width: 22px; height: 22px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; background: var(--primary-dim); color: var(--primary); flex: none; }
+.a2hs-glyph { color: var(--accent); vertical-align: -3px; }
+.a2hs-note { margin: 14px 0 0; font-size: 14px; line-height: 21px; color: var(--muted); }
+.a2hs-actions { display: flex; gap: 8px; margin-top: 16px; }
+.a2hs-later { display: block; margin: 14px auto 0; background: none; border: 0; color: var(--muted); font-size: 13px; cursor: pointer; }
+@media (min-width: 900px) { .a2hs { justify-content: flex-end; padding: 24px; } }
