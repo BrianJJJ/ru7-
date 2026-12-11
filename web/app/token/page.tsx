@@ -92,7 +92,7 @@ export default function TokenPage() {
   const t = fut ?? tk.data ?? undefined;
   const market: 'futures' | 'spot' | null = inFut ? 'futures' : tk.data ? tk.data.market : null;
   const notFound = decided && !inFut && !!tk.error;
-  const fr = bn.data?.funding.find((f) => f.symbol === pair);
+  const fr = inFut ? bn.data?.funding.find((f) => f.symbol === pair) : undefined;
   const frPct = fr ? num(fr.lastFundingRate) * 100 : null;
   const oiRow = oi.data?.symbols.find((r) => r.symbol === sym);
   const lsG = lsSummary(ls.data?.series.global);
