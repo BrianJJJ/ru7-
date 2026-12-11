@@ -99,7 +99,8 @@ export default function TokenPage() {
   const lsT = lsSummary(ls.data?.series.topPos);
   const lsK = lsSummary(ls.data?.series.taker);
 
-  const tvSym = market === 'spot' ? `BINANCE:${pair}` : `BINANCE:${pair}.P`;
+  // 現貨不綁交易所：部分標的（如 TON）TradingView 沒有 Binance 報價，讓它自己找最佳來源
+  const tvSym = market === 'spot' ? pair : `BINANCE:${pair}.P`;
   const src = useMemo(() => (sym ? tvSrc(tvSym, itv) : ''), [sym, tvSym, itv]);
 
   const log = useMemo<LogLine[]>(() => {
@@ -164,7 +165,7 @@ export default function TokenPage() {
             {lsG?.long != null && <Progress label="散戶多方占比" value={lsG.long * 100} />}
             {lsK?.long != null && <Progress label="主動買占比" value={lsK.long * 100} />}
             <div className="ext-links">
-              <a href={`https://www.tradingview.com/chart/?symbol=${tvSym}`} target="_blank" rel="noreferrer">TradingView ↗</a>
+              <a href={`https://www.tradingview.com/chart/?symbol=${encodeURIComponent(tvSym)}`} target="_blank" rel="noreferrer">TradingView ↗</a>
               <a href={market === 'spot' ? `https://www.binance.com/trade/${sym}_USDT` : `https://www.binance.com/futures/${pair}`} target="_blank" rel="noreferrer">Binance ↗</a>
               <a href={`https://www.coinglass.com/currencies/${sym}`} target="_blank" rel="noreferrer">Coinglass ↗</a>
               <a href={`/coin/${sym}`}>legacy ↗</a>

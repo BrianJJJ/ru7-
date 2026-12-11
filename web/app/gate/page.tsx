@@ -39,7 +39,7 @@ export default function GatePage() {
     const t = hms(oi.updatedAt ?? Date.now());
     return oiRows.filter((r) => Math.abs(r.oiChg ?? 0) >= 3).slice(0, 6).map((r) => {
       const v = readOi(r);
-      return { t, level: v.level, msg: <><C>{r.symbol}</C> OI <Delta value={r.oiChg} /> · 價 <Delta value={r.chg} /> → <R>{v.text}</R></> };
+      return { t, level: v.level, msg: <><C><SymLink sym={r.symbol} /></C> OI <Delta value={r.oiChg} /> · 價 <Delta value={r.chg} /> → <R>{v.text}</R></> };
     });
   }, [oi.data, oi.updatedAt, oiRows]);
 
