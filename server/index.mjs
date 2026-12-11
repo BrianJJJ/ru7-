@@ -1,11 +1,11 @@
 // 自架用 Node server（DigitalOcean App Platform / Droplet / 任何 Docker 主機）
-// - /api/*      ：直接載入 repo 根目錄 api/*.js（Vercel handler 格式），不改後端程式
+// - /api/*      ：分派到 api/_handlers/*.js（原 Vercel handler，邏輯未改）
 // - 其他路徑    ：提供 web/out 靜態檔（cleanUrls：/gate → gate.html）
 // - vercel.json ：沿用 redirects、rewrites（含外部代理）、headers、crons
 // - 快取        ：模擬 Vercel CDN，依 handler 設的 s-maxage / stale-while-revalidate 在記憶體快取 GET 回應
 import http from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join, extname, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -31,7 +31,8 @@ function fill(dest, params) {
   return dest.replace(/:(\w+)\*?/g, (_, k) => params[k] ?? '');
 }
 const redirects = (VC.redirects || []).map((r) => ({ ...r, ...compile(r.source) }));
-const rewrites = (VC.rewrites || []).map((r) => ({ ...r, ...compile(r.source) }));
+// /api/:path* → /api/router 是給 Vercel 用的單一入口，自架時直接分派即可
+const rewrites = (VC.rewrites || []).filter((r) => !r.destination.startsWith('/api/router')).map((r) => ({ ...r, ...compile(r.source) }));
 // headers 的 source 帶有 (a|b)、(.*) 這類正規式群組，直接當 RegExp 用
 const headerRules = (VC.headers || []).map((h) => ({ ...h, keys: [], re: new RegExp(`^${h.source.replace(/\./g, '\\.')}$`) }));
 function match(rules, path) {
@@ -42,26 +43,8 @@ function match(rules, path) {
   return null;
 }
 
-/* ── API 路由：api/foo.js、api/a/b.js、api/sig/[type].js ── */
-const handlerCache = new Map();
-async function resolveApi(path) {
-  const parts = path.replace(/^\/api\/?/, '').split('/').filter(Boolean);
-  if (!parts.length || parts.some((p) => p.startsWith('_') || p === '..')) return null;
-  const direct = join(API_DIR, ...parts) + '.js';
-  if (existsSync(direct)) return { file: direct, params: {} };
-  // 最後一段是動態參數：api/<dir>/[name].js
-  const dir = join(API_DIR, ...parts.slice(0, -1));
-  if (existsSync(dir)) {
-    const { readdirSync } = await import('node:fs');
-    const dyn = readdirSync(dir).find((f) => /^\[\w+\]\.js$/.test(f));
-    if (dyn) return { file: join(dir, dyn), params: { [dyn.slice(1, -4)]: decodeURIComponent(parts.at(-1)) } };
-  }
-  return null;
-}
-async function loadHandler(file) {
-  if (!handlerCache.has(file)) handlerCache.set(file, import(pathToFileURL(file).href).then((m) => m.default));
-  return handlerCache.get(file);
-}
+/* ── API 路由：與 Vercel 的 api/router.js 共用 api/_dispatch.js（對照表由 scripts/gen-api-routes.mjs 產生） ── */
+const { resolveRoute, loadHandler } = await import(pathToFileURL(join(API_DIR, '_dispatch.js')).href);
 
 /* ── 讓 Node 的 res 長得像 Vercel 的 res ── */
 function decorate(res) {
@@ -103,8 +86,9 @@ function cacheWindow(cc = '') {
 }
 
 /** 在記憶體裡跑 handler，收集回應 */
-async function runHandler(file, params, req, url, body) {
-  const handler = await loadHandler(file);
+async function runHandler(route, req, url, body) {
+  const handler = await loadHandler(route);
+  const params = route.params;
   const query = { ...Object.fromEntries(url.searchParams), ...params };
   return new Promise((resolveRun) => {
     const headers = {};
@@ -127,7 +111,7 @@ async function runHandler(file, params, req, url, body) {
 }
 
 async function handleApi(req, res, url) {
-  const route = await resolveApi(url.pathname);
+  const route = resolveRoute(url.pathname);
   if (!route) return sendJson(res, 404, { error: 'not_found', path: url.pathname });
   const body = await readBody(req);
   const cacheable = req.method === 'GET' && !url.searchParams.has('nc');
@@ -136,7 +120,7 @@ async function handleApi(req, res, url) {
   const hit = cacheable ? cdn.get(key) : null;
 
   const exec = async () => {
-    const out = await runHandler(route.file, route.params, req, url, body);
+    const out = await runHandler(route, req, url, body);
     const win = cacheable && out.status < 400 ? cacheWindow(String(out.headers['cache-control'] || '')) : null;
     if (win) {
       if (cdn.size >= MAX_ENTRIES) cdn.delete(cdn.keys().next().value);

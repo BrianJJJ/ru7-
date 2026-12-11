@@ -36,3 +36,11 @@ node server/index.mjs           # http://localhost:8080
 - 需要 Node 22 以上：`api/*.js` 是 ESM，但 repo 根目錄沒有 `package.json`，要靠 Node 22 的自動模組偵測
 - Binance 會擋部分地區的 IP，DO 的 Singapore 機房可以正常連
 - `vercel.json` 的 Vercel 部署設定仍然保留，兩邊都能部署
+
+## 後端結構（為了 Vercel Hobby 免費方案）
+Vercel Hobby 一次部署最多 12 支 Serverless Function，原專案有 50 多支。所以做了以下調整：
+- 原本的 handler 全部搬到 `api/_handlers/`，程式邏輯沒有修改。底線開頭的檔案不算 function
+- `api/router.js` 是唯一入口，`vercel.json` 把 `/api/:path*` rewrite 過去
+- `api/_routes.js` 是對照表，由 `scripts/gen-api-routes.mjs` 在 build 時自動產生
+- 自架 server 和 Vercel 共用 `api/_dispatch.js`，兩邊的路由行為一致
+- 新增 handler 時，放進 `api/_handlers/` 就會自動生效

@@ -1,4 +1,4 @@
-// Robinhood 链代币持有人数 —— 单独拉，拉完写回 api/_rh-tokens.js 的 h 字段。
+// Robinhood 链代币持有人数 —— 单独拉，拉完写回 api/_handlers/_rh-tokens.js 的 h 字段。
 //
 // 为什么从建库脚本里拆出来：Robinscan 逐个查一个币要 ~700ms，650 个串行就是 10 分钟，
 // 中途一断整轮全白跑（建库脚本前面还有 CoinGecko / GeckoTerminal 的几分钟）。
@@ -11,7 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const ROOT = path.join(import.meta.dirname, '..');
-const DB = path.join(ROOT, 'api', '_rh-tokens.js');
+const DB = path.join(ROOT, 'api', '_handlers', '_rh-tokens.js');
 const CACHE = path.join(ROOT, 'scripts', '.rh-holders-cache.json');
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0 Safari/537.36';
 const ALL = process.argv.includes('--all');

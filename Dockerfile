@@ -13,6 +13,7 @@ FROM node:22-alpine
 WORKDIR /app
 ENV NODE_ENV=production PORT=8080
 COPY api ./api
+COPY mcp ./mcp
 COPY server ./server
 COPY vercel.json ./
 COPY --from=web /app/web/out ./web/out
