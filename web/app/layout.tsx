@@ -1,19 +1,23 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
+import { Shell } from '@/components/console/Shell';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Hunter Association · 加密貨幣監控',
-  description: '以獵人協會世界觀打造的加密市場監控看板，資料來自 RU7 Dashboard 開源後端。',
+  title: 'BULAII://console · 加密貨幣監控',
+  description: '布萊的終端機風格加密市場監控台，資料來自 RU7 Dashboard 開源後端。',
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="zh-Hant-TW">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
+        <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+TC:wght@400;600;700&display=swap" rel="stylesheet" />
+      </head>
       <body>
-        <div className="bg-grid" aria-hidden />
-        <div className="bg-scan" aria-hidden />
-        {children}
+        <Shell>{children}</Shell>
       </body>
     </html>
   );

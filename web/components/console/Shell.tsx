@@ -1,0 +1,50 @@
+'use client';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { useEffect, useState, type ReactNode } from 'react';
+import { hms } from '@/lib/format';
+
+const NAV = [
+  { href: '/', key: '1', label: '總覽', path: '~' },
+  { href: '/gate', key: '2', label: 'Gate 偵測', path: '~/gate' },
+  { href: '/hunters', key: '3', label: '獵人榜', path: '~/hunters' },
+  { href: '/quests', key: '4', label: '任務板', path: '~/quests' },
+  { href: '/intel', key: '5', label: '情報局', path: '~/intel' },
+];
+
+export function Shell({ children }: { children: ReactNode }) {
+  const pathname = usePathname().replace(/\/$/, '') || '/';
+  const [clock, setClock] = useState('--:--:--');
+  useEffect(() => {
+    const tick = () => setClock(hms());
+    tick();
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
+  }, []);
+  const cur = NAV.find((n) => n.href === pathname) ?? NAV[0];
+
+  return (
+    <>
+      <header className="topbar">
+        <div className="brand">
+          <span className="c-primary">&gt;</span> BULAII<span className="muted">://</span>console
+          <span className="muted brand-sub"> crypto surveillance v0.2</span>
+        </div>
+        <nav className="nav" aria-label="modules">
+          {NAV.map((n) => (
+            <Link key={n.href} href={n.href} className={n.href === cur.href ? 'on' : ''}>
+              <span className="muted">{n.key}:</span>{n.label}
+            </Link>
+          ))}
+          <a href="/legacy" className="nav-legacy">legacy ↗</a>
+        </nav>
+      </header>
+      <main className="page">{children}</main>
+      <footer className="statusbar">
+        <span>[<span className="c-primary">bulaii</span>] {cur.path}</span>
+        <span className="muted">僅供參考，不構成投資建議 · backend: RU7 Dashboard (AGPL-3.0)</span>
+        <span className="num">TPE {clock}</span>
+      </footer>
+    </>
+  );
+}
