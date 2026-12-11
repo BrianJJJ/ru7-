@@ -12,6 +12,7 @@ import { Progress } from '@/components/console/Progress';
 import { Prompt } from '@/components/console/Prompt';
 import { Delta } from '@/components/console/Delta';
 import { ErrLine, Loading, PageHead } from '@/components/console/PageHead';
+import { SymLink } from '@/components/console/SymLink';
 
 interface Quest { id: string; sym: string; op: '>=' | '<='; target: number; note: string; createdAt: number; start: number; doneAt?: number }
 const KEY = 'bulaii.quests.v1';
@@ -124,7 +125,7 @@ export default function QuestsPage() {
             empty="board empty."
             cols={[
               { key: 'st', head: 'status', render: (q) => q.doneAt ? <StatusBadge status="OK">CLEARED</StatusBadge> : <StatusBadge status="INFO">ARMED</StatusBadge> },
-              { key: 's', head: 'symbol', kind: 'sym', render: (q) => q.sym },
+              { key: 's', head: 'symbol', kind: 'sym', render: (q) => <SymLink sym={q.sym} /> },
               { key: 'c', head: 'condition', render: (q) => <>{q.op === '>=' ? '▲ ≥' : '▼ ≤'} <span className="c-accent">{fmtPrice(q.target)}</span></> },
               { key: 'p', head: 'last', kind: 'num', render: (q) => fmtPrice(num(prices.get(q.sym)?.lastPrice)) },
               { key: 'd', head: 'distance', kind: 'num', render: (q) => {

@@ -10,6 +10,7 @@ import { Delta } from '@/components/console/Delta';
 import { Button } from '@/components/console/Button';
 import { Progress } from '@/components/console/Progress';
 import { ErrLine, Loading, PageHead } from '@/components/console/PageHead';
+import { SymLink } from '@/components/console/SymLink';
 
 const WINDOWS = ['1h', '4h', '24h'] as const;
 
@@ -66,7 +67,7 @@ export default function GatePage() {
             rows={oiRows}
             rowKey={(r) => r.symbol}
             cols={[
-              { key: 's', head: 'symbol', kind: 'sym', render: (r) => r.symbol },
+              { key: 's', head: 'symbol', kind: 'sym', render: (r) => <SymLink sym={r.symbol} /> },
               { key: 'p', head: 'price', kind: 'num', render: (r) => fmtPrice(r.price) },
               { key: 'c', head: 'px 24h', kind: 'num', render: (r) => <Delta value={r.chg} /> },
               { key: 'o', head: `oi ${w}`, kind: 'num', render: (r) => <Delta value={r.oiChg} /> },
@@ -111,7 +112,7 @@ export default function GatePage() {
             rows={ls.data?.symbols ?? []}
             rowKey={(r) => r.symbol}
             cols={[
-              { key: 's', head: 'symbol', kind: 'sym', render: (r) => r.symbol },
+              { key: 's', head: 'symbol', kind: 'sym', render: (r) => <SymLink sym={r.symbol} /> },
               { key: 'c', head: '24h', kind: 'num', render: (r) => <Delta value={r.chg} /> },
               { key: 'g', head: '散戶帳戶比', kind: 'num', render: (r) => lsCell(r.global) },
               { key: 'ta', head: '大戶帳戶比', kind: 'num', render: (r) => lsCell(r.topAcct) },

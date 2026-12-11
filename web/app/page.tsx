@@ -10,6 +10,8 @@ import { Progress } from '@/components/console/Progress';
 import { DataTable } from '@/components/console/DataTable';
 import { Delta } from '@/components/console/Delta';
 import { ErrLine, Loading, PageHead } from '@/components/console/PageHead';
+import Link from 'next/link';
+import { SymLink } from '@/components/console/SymLink';
 
 const PRIMES = ['BTC', 'ETH', 'SOL', 'TON'];
 const ZH: Record<string, string> = { 'Extreme Fear': '極度恐懼', Fear: '恐懼', Neutral: '中性', Greed: '貪婪', 'Extreme Greed': '極度貪婪' };
@@ -76,14 +78,13 @@ export default function Overview() {
               const t = tmap.get(s) ?? (sp?.t ? { ...sp.t, symbol: `${s}USDT` } : undefined);
               const closes = kl.data?.data?.[s] ?? sp?.closes ?? [];
               return (
-                <MetricTile
-                  key={s}
+                <Link key={s} href={`/token?s=${s}`} className="sym-link-tile"><MetricTile
                   label={`${s}/USDT${!tmap.get(s) && sp?.t ? ' · SPOT' : ''}`}
                   value={t ? fmtPrice(num(t.lastPrice)) : '—'}
                   delta={t ? num(t.priceChangePercent) : null}
                   sparkline={spark(closes, 20)}
                   sub={t ? <>L {fmtPrice(num(t.lowPrice))} · H {fmtPrice(num(t.highPrice))} · VOL {fmtUsd(num(t.quoteVolume))}</> : 'no signal'}
-                />
+                /></Link>
               );
             })}
           </div>
@@ -111,7 +112,7 @@ export default function Overview() {
           rows={movers}
           rowKey={(r) => r.symbol}
           cols={[
-            { key: 's', head: 'symbol', kind: 'sym', render: (r) => base(r.symbol) },
+            { key: 's', head: 'symbol', kind: 'sym', render: (r) => <SymLink sym={r.symbol} /> },
             { key: 'p', head: 'last', kind: 'num', render: (r) => fmtPrice(num(r.lastPrice)) },
             { key: 'c', head: '24h', kind: 'num', render: (r) => <Delta value={num(r.priceChangePercent)} /> },
             { key: 'v', head: 'vol', kind: 'num', render: (r) => fmtUsd(num(r.quoteVolume)) },
@@ -131,7 +132,7 @@ export default function Overview() {
                 rows={g.rows}
                 rowKey={(r) => r.s}
                 cols={[
-                  { key: 's', head: 'symbol', kind: 'sym', render: (r) => r.s },
+                  { key: 's', head: 'symbol', kind: 'sym', render: (r) => <SymLink sym={r.s} /> },
                   { key: 'r', head: 'rate', kind: 'num', render: (r) => <Delta value={r.r} digits={4} /> },
                 ]}
               />

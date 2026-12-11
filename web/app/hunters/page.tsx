@@ -10,6 +10,7 @@ import { Button } from '@/components/console/Button';
 import { StatusBadge } from '@/components/console/StatusBadge';
 import { Delta } from '@/components/console/Delta';
 import { ErrLine, Loading, PageHead } from '@/components/console/PageHead';
+import { SymLink } from '@/components/console/SymLink';
 
 type SortKey = 'vol' | 'pnl' | 'acct';
 const BIAS: Record<string, { label: string; status: 'OK' | 'WARN' | 'INFO' }> = {
@@ -46,7 +47,7 @@ export default function HuntersPage() {
       rows={rows}
       rowKey={(r) => r.symbol}
       cols={[
-        { key: 's', head: 'symbol', kind: 'sym', render: (r) => r.symbol },
+        { key: 's', head: 'symbol', kind: 'sym', render: (r) => <SymLink sym={r.symbol} /> },
         { key: 'n', head: 'net taker 24h', kind: 'num', render: (r) => <span className={r.netFlow >= 0 ? 'up' : 'down'}>{r.netFlow >= 0 ? '▲' : '▼'} {fmtUsd(r.netFlow, true)}</span> },
       ]}
     />

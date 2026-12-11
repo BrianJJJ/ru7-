@@ -83,3 +83,9 @@ export const fetchPolymarket = () => getJSON<PmDashboard>('/api/polymarket');
 export interface Narrative { title: string; why: string; stance?: string; heat?: number; tickers?: { sym: string }[] }
 export interface HotDigest { ok: boolean; ts: number; narratives: Narrative[]; fading?: { title: string; why: string }[]; stale?: boolean }
 export const fetchHotDigest = () => getJSON<HotDigest>('/api/hot-digest');
+
+/* /api/lsratio?symbol=：單一標的 4 種多空比序列 [ts, ratio, longShare] */
+export type LsPoint = [number, number, number | null];
+export interface LsSeries { symbol: string; period: string; series: { global: LsPoint[]; topAcct: LsPoint[]; topPos: LsPoint[]; taker: LsPoint[] }; ts: number }
+export const fetchLsSeries = (symbol: string, period = '1h', limit = 48) =>
+  getJSON<LsSeries>(`/api/lsratio?symbol=${symbol}&period=${period}&limit=${limit}`);

@@ -21,7 +21,7 @@ export function Shell({ children }: { children: ReactNode }) {
     const id = setInterval(tick, 1000);
     return () => clearInterval(id);
   }, []);
-  const cur = NAV.find((n) => n.href === pathname) ?? NAV[0];
+  const cur = NAV.find((n) => n.href === pathname) ?? (pathname === '/token' ? { href: '/token', key: '', label: 'token', path: '~/token' } : NAV[0]);
 
   return (
     <>
