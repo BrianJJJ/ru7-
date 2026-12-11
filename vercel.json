@@ -1,8 +1,8 @@
 {
   "cleanUrls": true,
-  "installCommand": "echo skip",
-  "buildCommand": "echo built",
-  "outputDirectory": "public",
+  "installCommand": "cd web && npm ci",
+  "buildCommand": "cd web && npm run build",
+  "outputDirectory": "web/out",
   "framework": null,
   "regions": [
     "sin1"
