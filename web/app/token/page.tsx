@@ -17,6 +17,7 @@ const INTERVALS = [
   { k: '240', label: '4h' },
   { k: 'D', label: '1D' },
 ] as const;
+const EXCHANGES = ['AUTO', 'BINANCE', 'OKX', 'BYBIT'] as const;
 const QUICK = ['BTC', 'ETH', 'SOL', 'TON', 'BNB', 'XRP', 'DOGE'];
 
 const clean = (s: string) => s.toUpperCase().replace(/USDT$/, '').replace(/[^A-Z0-9]/g, '').slice(0, 20);
@@ -57,6 +58,7 @@ export default function TokenPage() {
   const [sym, setSym] = useState('');
   const [input, setInput] = useState('');
   const [itv, setItv] = useState<string>('60');
+  const [ex, setEx] = useState<(typeof EXCHANGES)[number] | null>(null); // null = 依市場自動
 
   // static export：網址參數只能在瀏覽器端讀
   useEffect(() => {
@@ -74,7 +76,7 @@ export default function TokenPage() {
     const s = clean(raw);
     if (!s || s === sym) return;
     history.pushState(null, '', `/token?s=${s}`);
-    setSym(s); setInput(s);
+    setSym(s); setInput(s); setEx(null);
   };
 
   const pair = `${sym}USDT`;
@@ -100,7 +102,8 @@ export default function TokenPage() {
   const lsK = lsSummary(ls.data?.series.taker);
 
   // 現貨不綁交易所：部分標的（如 TON）TradingView 沒有 Binance 報價，讓它自己找最佳來源
-  const tvSym = market === 'spot' ? pair : `BINANCE:${pair}.P`;
+  const exEff = ex ?? (market === 'spot' ? 'AUTO' : 'BINANCE');
+  const tvSym = exEff === 'AUTO' ? pair : exEff === 'BINANCE' && market !== 'spot' ? `BINANCE:${pair}.P` : `${exEff}:${pair}`;
   const src = useMemo(() => (sym ? tvSrc(tvSym, itv) : ''), [sym, tvSym, itv]);
 
   const log = useMemo<LogLine[]>(() => {
@@ -147,6 +150,8 @@ export default function TokenPage() {
       <TerminalWindow className="c-8" path={`~/token/${sym.toLowerCase()}`} process={`tradingview ${tvSym}`} status={notFound ? 'FAIL' : market ? 'LIVE' : 'IDLE'} statusText={market ? (market === 'futures' ? 'PERP' : 'SPOT') : undefined} focus source="TradingView widget · Binance 報價" updatedAt={bn.updatedAt}>
         <div className="btn-row">
           {INTERVALS.map((i) => <Button key={i.k} className={i.k === itv ? 'on' : ''} onClick={() => setItv(i.k)}>{i.label}</Button>)}
+          <span className="muted small" style={{ alignSelf: 'center' }}>src:</span>
+          {EXCHANGES.map((x) => <Button key={x} className={x === exEff ? 'on' : ''} onClick={() => setEx(x)}>{x}</Button>)}
         </div>
         {notFound ? <ErrLine error={`${pair} 不在 Binance 合約或現貨`} hint="圖表仍嘗試載入；鏈上代幣請用 legacy 頁 /coin" /> : null}
         <div className="tv-wrap">{src && <iframe key={src} src={src} title={`${sym} chart`} allowFullScreen loading="lazy" />}</div>
