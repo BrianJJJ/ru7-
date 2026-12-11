@@ -5,7 +5,11 @@ export async function getJSON<T>(path: string): Promise<T> {
   const r = await fetch(`${BASE}${path}`, { headers: { Accept: 'application/json' } });
   if (!r.ok) {
     let msg = `HTTP ${r.status}`;
-    try { const j = await r.json(); msg = j.error || j.message || msg; } catch { /* body 不是 JSON */ }
+    try {
+      const j = await r.json();
+      const e = j.error ?? j.message;
+      msg = typeof e === 'string' ? e : e?.message ?? JSON.stringify(e ?? msg);
+    } catch { /* body 不是 JSON */ }
     throw new Error(`${path.split('?')[0]} → ${msg}`);
   }
   return r.json() as Promise<T>;
@@ -16,6 +20,14 @@ export interface FutTicker { symbol: string; lastPrice: string; priceChangePerce
 export interface FundingRow { symbol: string; lastFundingRate: string; ut?: string }
 export interface BinanceSnapshot { tickers: FutTicker[]; funding: FundingRow[]; spot: { symbol: string; lastPrice: string }[] }
 export const fetchBinance = () => getJSON<BinanceSnapshot>('/api/binance');
+
+/* /api/binance?mode=ticker：單一標的（先試現貨再試合約），給不在 USDT-M 合約的標的用 */
+export interface SingleTicker { market: 'spot' | 'futures'; symbol: string; lastPrice: string; priceChangePercent: string; quoteVolume: string; highPrice: string; lowPrice: string }
+export const fetchTicker = (symbol: string) => getJSON<SingleTicker>(`/api/binance?mode=ticker&symbol=${symbol}`);
+
+/* /api/klines 單一標的（現貨），回傳 Binance 原始 K 線陣列 */
+export const fetchSpotCloses = async (symbol: string, interval = '1h', limit = 24) =>
+  (await getJSON<unknown[][]>(`/api/klines?market=spot&symbol=${symbol}&interval=${interval}&limit=${limit}`)).map((k) => +(k[4] as string));
 
 /* /api/fng */
 export interface FngPoint { value: string; value_classification: string; timestamp: string }

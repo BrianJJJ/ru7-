@@ -1,6 +1,6 @@
 'use client';
 import { useMemo } from 'react';
-import { fetchBinance, fetchCloses, fetchFng, type FutTicker } from '@/lib/api';
+import { fetchBinance, fetchCloses, fetchFng, fetchSpotCloses, fetchTicker, type FutTicker } from '@/lib/api';
 import { usePoll } from '@/lib/usePoll';
 import { base, fmtPct, fmtPrice, fmtUsd, hms, num, spark } from '@/lib/format';
 import { TerminalWindow, pollStatus } from '@/components/console/TerminalWindow';
@@ -18,6 +18,16 @@ export default function Overview() {
   const bn = usePoll(fetchBinance, 15_000);
   const kl = usePoll(() => fetchCloses(PRIMES, '1h', 24), 300_000);
   const fng = usePoll(() => fetchFng(30), 300_000);
+  // TON 等不在 Binance USDT-M 合約的主要標的：改抓現貨 ticker 與 K 線
+  const spotPrimes = usePoll(async () => {
+    const have = new Set((bn.data?.tickers ?? []).map((t) => base(t.symbol)));
+    const missing = bn.data ? PRIMES.filter((s) => !have.has(s)) : [];
+    const rows = await Promise.all(missing.map(async (s) => {
+      const [t, closes] = await Promise.all([fetchTicker(`${s}USDT`).catch(() => null), fetchSpotCloses(`${s}USDT`).catch(() => [])]);
+      return [s, { t, closes }] as const;
+    }));
+    return Object.fromEntries(rows);
+  }, 60_000, bn.data ? 'ready' : 'wait');
 
   const crypto = useMemo(() => (bn.data?.tickers ?? []).filter((t) => !t.ut), [bn.data]);
   const liquid = useMemo(() => crypto.filter((t) => num(t.quoteVolume) >= 5e6), [crypto]);
@@ -62,14 +72,16 @@ export default function Overview() {
         {bn.error ? <ErrLine error={bn.error} /> : bn.loading ? <Loading /> : (
           <div className="metric-grid">
             {PRIMES.map((s) => {
-              const t = tmap.get(s);
+              const sp = spotPrimes.data?.[s];
+              const t = tmap.get(s) ?? (sp?.t ? { ...sp.t, symbol: `${s}USDT` } : undefined);
+              const closes = kl.data?.data?.[s] ?? sp?.closes ?? [];
               return (
                 <MetricTile
                   key={s}
-                  label={`${s}/USDT`}
+                  label={`${s}/USDT${!tmap.get(s) && sp?.t ? ' · SPOT' : ''}`}
                   value={t ? fmtPrice(num(t.lastPrice)) : '—'}
                   delta={t ? num(t.priceChangePercent) : null}
-                  sparkline={spark(kl.data?.data?.[s] ?? [], 20)}
+                  sparkline={spark(closes, 20)}
                   sub={t ? <>L {fmtPrice(num(t.lowPrice))} · H {fmtPrice(num(t.highPrice))} · VOL {fmtUsd(num(t.quoteVolume))}</> : 'no signal'}
                 />
               );
