@@ -81,17 +81,17 @@ export default function Overview() {
     const f = fng.data?.data?.[0] ? +fng.data.data[0].value : 50;
     const L = fmtPrice(lo), H = fmtPrice(hi);
     if (breadth <= 40) return {
-      tone: 'WARN' as const, tag: '偏空',
+      pos, f, tone: 'WARN' as const, tag: '偏空',
       main: f <= 20 ? `空方主導，但情緒已到極度恐懼（${f}），留意反彈。` : `空方主導，僅 ${breadth.toFixed(0)}% 合約上漲。`,
       cond: `BTC 站回 ${H} → 轉強；跌破 ${L} → 弱勢延續，重新評估。`,
     };
     if (breadth >= 60) return {
-      tone: 'OK' as const, tag: '偏多',
+      pos, f, tone: 'OK' as const, tag: '偏多',
       main: f >= 80 ? `多方主導，但情緒過熱（${f}），追價要小心。` : `多方主導，${breadth.toFixed(0)}% 合約上漲。`,
       cond: `守住 BTC ${L} → 趨勢延續；失守 → 重新評估。`,
     };
     return {
-      tone: 'INFO' as const, tag: '拉鋸',
+      pos, f, tone: 'INFO' as const, tag: '拉鋸',
       main: `多空拉鋸，BTC 位於日內區間 ${(pos * 100).toFixed(0)}%。`,
       cond: `突破 ${H} → 偏多；跌破 ${L} → 偏空，區間內不追價。`,
     };
@@ -151,6 +151,11 @@ export default function Overview() {
             <>
               <p className="view-main">{view.main}</p>
               <p className="view-cond">{view.cond}</p>
+              <div className="stack view-meters">
+                <Progress label="BTC 日內位置" value={view.pos * 100} />
+                <Progress label="上漲家數" value={breadth} />
+                <Progress label="恐懼貪婪" value={view.f} />
+              </div>
             </>
           ) : <Loading />}
         </div>

@@ -28,7 +28,7 @@ export function Shell({ children }: { children: ReactNode }) {
     <>
       <header className="topbar">
         <div className="brand">
-          <span className="brand-mark glass-only" aria-hidden>B</span><span className="c-primary caret">&gt;</span> BULAII<span className="muted brand-sep">://</span>console
+          <span className="brand-mark glass-only" aria-hidden>B</span><span className="c-primary caret">&gt;</span> BULAII<span className="muted brand-sep">://</span><span className="brand-word">console</span>
           <span className="muted brand-sub"> crypto surveillance v0.2</span>
         </div>
         <nav className="nav" aria-label="modules">

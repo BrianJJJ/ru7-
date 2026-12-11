@@ -183,3 +183,5 @@ a.btn-primary { color: #05080a; }
 .view-card .term-label { display: inline; }
 .view-main { font-size: 16px; line-height: 24px; font-weight: 700; margin: 0 0 var(--s2); }
 .view-cond { margin: 0; color: var(--muted); }
+.spark { display: block; width: 100%; overflow: visible; }
+.view-meters { margin-top: var(--s4); }
