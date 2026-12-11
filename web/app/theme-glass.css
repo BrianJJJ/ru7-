@@ -251,3 +251,37 @@ select.input { padding-right: 28px; }
 .stack > .metric { padding: 0; }
 .view-meters { margin-top: 24px; gap: 14px; }
 .view-meters .progress-lbl { min-width: 6.5em; }
+
+/* ── 加入主畫面提示：玻璃底部卡 ── */
+.a2hs-card {
+  border-radius: 28px; padding: 22px;
+  background: linear-gradient(180deg, rgba(40, 42, 60, .72), rgba(20, 21, 32, .72));
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border); border-top-color: var(--glass-top);
+  box-shadow: var(--glass-shadow);
+}
+.a2hs-sub, .a2hs-note { color: var(--text-2); }
+.a2hs-n { background: rgba(100, 210, 255, .18); border: 1px solid rgba(100, 210, 255, .4); color: #a8e9ff; }
+.a2hs-glyph { color: #64d2ff; }
+.a2hs-actions .btn { flex: 1; padding: 12px 18px; }
+.a2hs-later { color: var(--muted); font-weight: 600; }
+
+/* ── iOS 主畫面全螢幕：避開瀏海與 Home 條 ── */
+.topbar { top: calc(16px + env(safe-area-inset-top)); margin-top: calc(16px + env(safe-area-inset-top)); }
+.statusbar { padding-bottom: calc(6px + env(safe-area-inset-bottom)); }
+.page { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
+@media (max-width: 720px) {
+  .topbar { width: calc(100% - 24px); padding: 8px; gap: 8px; border-radius: 24px; }
+  .brand { padding-left: 6px; }
+  .nav { order: 3; width: 100%; }
+  .nav a { padding: 6px 12px; font-size: 13px; }
+  .page { padding: 20px 12px calc(88px + env(safe-area-inset-bottom)); gap: 16px; }
+  .term-bar { padding: 18px 20px 4px; }
+  .term-body { padding: 10px 20px 6px; }
+  .term-src { padding: 6px 20px 18px; }
+  .hero-val { font-size: 44px; line-height: 52px; }
+  .hero-spark { margin: 16px -20px 8px; }
+  .hero-spark .spark { height: 160px; }
+  .metric-val { font-size: 30px; line-height: 38px; }
+  h1, .t-h1 { font-size: 28px; line-height: 34px; }
+}
