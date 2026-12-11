@@ -89,3 +89,10 @@ h1, .t-h1 { font-weight: 500; letter-spacing: -0.01em; }
 .tv-wrap { border: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .log { gap: var(--s1); }
 .log-lv { font-weight: 500; }
+
+/* Spark：1px 折線 */
+.spark { display: block; width: 100%; overflow: visible; }
+.metric-spark { color: var(--accent); margin-top: var(--s2); }
+.kv dd .spark { max-width: 220px; }
+.kv-spark { display: inline-block; width: 120px; vertical-align: middle; margin-left: var(--s2); }
+.progress-pct { min-width: 4ch; text-align: right; }

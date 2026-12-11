@@ -2,7 +2,7 @@
 import { useMemo } from 'react';
 import { fetchBinance, fetchCloses, fetchFng, fetchSpotCloses, fetchTicker, type FutTicker } from '@/lib/api';
 import { usePoll } from '@/lib/usePoll';
-import { base, fmtPct, fmtPrice, fmtUsd, hms, num, spark } from '@/lib/format';
+import { base, fmtPct, fmtPrice, fmtUsd, hms, num } from '@/lib/format';
 import { TerminalWindow, pollStatus } from '@/components/console/TerminalWindow';
 import { MetricTile } from '@/components/console/MetricTile';
 import { LogStream, C, R, type LogLine } from '@/components/console/LogStream';
@@ -12,6 +12,7 @@ import { Delta } from '@/components/console/Delta';
 import { ErrLine, Loading, PageHead } from '@/components/console/PageHead';
 import Link from 'next/link';
 import { SymLink } from '@/components/console/SymLink';
+import { Spark } from '@/components/console/Spark';
 
 const PRIMES = ['BTC', 'ETH', 'SOL', 'TON'];
 const ZH: Record<string, string> = { 'Extreme Fear': '極度恐懼', Fear: '恐懼', Neutral: '中性', Greed: '貪婪', 'Extreme Greed': '極度貪婪' };
@@ -82,7 +83,7 @@ export default function Overview() {
                   label={`${s}/USDT${!tmap.get(s) && sp?.t ? ' · SPOT' : ''}`}
                   value={t ? fmtPrice(num(t.lastPrice)) : '—'}
                   delta={t ? num(t.priceChangePercent) : null}
-                  sparkline={spark(closes, 20)}
+                  sparkline={<Spark values={closes} />}
                   sub={t ? <>L {fmtPrice(num(t.lowPrice))} · H {fmtPrice(num(t.highPrice))} · VOL {fmtUsd(num(t.quoteVolume))}</> : 'no signal'}
                 /></Link>
               );
@@ -100,7 +101,7 @@ export default function Overview() {
           {fngNow != null ? <Progress label="fear/greed" value={fngNow} /> : fng.error ? <ErrLine error={fng.error} /> : <Loading />}
           <Progress label="breadth" value={breadth} />
           <dl className="kv">
-            <dt>&gt; 30d fng</dt><dd className="c-accent">{spark(fngSeries, 30)}</dd>
+            <dt>&gt; 30d fng</dt><dd className="c-accent"><Spark values={fngSeries} height={20} /></dd>
             <dt>&gt; 上漲/總數</dt><dd>{up} / {crypto.length}</dd>
             <dt>&gt; 合約總成交</dt><dd>{fmtUsd(crypto.reduce((s, t) => s + num(t.quoteVolume), 0))}</dd>
           </dl>

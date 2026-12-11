@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { fetchBinance, fetchLsSeries, fetchOi, fetchSpotCloses, fetchTicker, type LsPoint } from '@/lib/api';
 import { usePoll } from '@/lib/usePoll';
-import { fmtPrice, fmtUsd, hms, num, spark } from '@/lib/format';
+import { fmtPrice, fmtUsd, hms, num } from '@/lib/format';
 import { TerminalWindow, pollStatus } from '@/components/console/TerminalWindow';
 import { LogStream, C, R, type LogLine } from '@/components/console/LogStream';
 import { MetricTile } from '@/components/console/MetricTile';
@@ -10,6 +10,7 @@ import { Button } from '@/components/console/Button';
 import { Delta } from '@/components/console/Delta';
 import { Progress } from '@/components/console/Progress';
 import { ErrLine, Loading, PageHead } from '@/components/console/PageHead';
+import { Spark } from '@/components/console/Spark';
 
 const INTERVALS = [
   { k: '15', label: '15m' },
@@ -51,7 +52,7 @@ function tvSrc(tvSym: string, interval: string) {
 function lsSummary(s?: LsPoint[]) {
   if (!s?.length) return null;
   const last = s[s.length - 1], prev = s[Math.max(0, s.length - 25)];
-  return { ratio: last[1], prev: prev[1], long: last[2], spark: spark(s.map((p) => p[1]), 24) };
+  return { ratio: last[1], prev: prev[1], long: last[2], spark: s.map((p) => p[1]) };
 }
 
 export default function TokenPage() {
@@ -160,7 +161,7 @@ export default function TokenPage() {
       <TerminalWindow className="c-4" path={`~/token/${sym.toLowerCase()}/stats`} process="ticker --watch 15s" status={notFound ? 'FAIL' : pollStatus(inFut ? bn : tk)} source={market === 'spot' ? 'Binance spot' : 'Binance USDT-M'} updatedAt={bn.updatedAt}>
         {bn.error && !t ? <ErrLine error={bn.error} /> : !t ? (notFound ? <span className="muted">no market data.</span> : <Loading />) : (
           <div className="stack">
-            <MetricTile label={`${sym}/USDT${market === 'spot' ? ' · SPOT' : ' · PERP'}`} value={fmtPrice(num(t.lastPrice))} delta={num(t.priceChangePercent)} sparkline={kl.data ? spark(kl.data, 24) : undefined} sub={<>L {fmtPrice(num(t.lowPrice))} · H {fmtPrice(num(t.highPrice))}</>} />
+            <MetricTile label={`${sym}/USDT${market === 'spot' ? ' · SPOT' : ' · PERP'}`} value={fmtPrice(num(t.lastPrice))} delta={num(t.priceChangePercent)} sparkline={kl.data ? <Spark values={kl.data} /> : undefined} sub={<>L {fmtPrice(num(t.lowPrice))} · H {fmtPrice(num(t.highPrice))}</>} />
             <dl className="kv">
               <dt>&gt; 24h vol</dt><dd>{fmtUsd(num(t.quoteVolume))}</dd>
               <dt>&gt; funding</dt><dd>{frPct != null ? <Delta value={frPct} digits={4} /> : <span className="muted">— spot</span>}</dd>
@@ -190,7 +191,7 @@ export default function TokenPage() {
               const s = v as ReturnType<typeof lsSummary>;
               return [
                 <dt key={`${k}t`}>&gt; {k as string}</dt>,
-                <dd key={`${k}d`}>{s ? <>{s.ratio.toFixed(2)} <span className="muted small">{s.ratio >= s.prev ? '▲' : '▼'}{s.prev.toFixed(2)}</span> <span className="c-accent">{s.spark}</span></> : <span className="muted">—</span>}</dd>,
+                <dd key={`${k}d`}>{s ? <>{s.ratio.toFixed(2)} <span className="muted small">{s.ratio >= s.prev ? '▲' : '▼'}{s.prev.toFixed(2)}</span> <span className="c-accent kv-spark"><Spark values={s.spark} height={16} /></span></> : <span className="muted">—</span>}</dd>,
               ];
             })}
           </dl>

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Delta } from './Delta';
 
-interface Props { label: string; value: ReactNode; delta?: number | null; deltaLabel?: string; sparkline?: string; glow?: boolean; sub?: ReactNode }
+interface Props { label: string; value: ReactNode; delta?: number | null; deltaLabel?: string; sparkline?: ReactNode; glow?: boolean; sub?: ReactNode }
 
 /** > 標籤 / 28px 大數字 / ▲ +2.14% · 24h / ASCII 走勢 */
 export function MetricTile({ label, value, delta, deltaLabel = '24h', sparkline, glow, sub }: Props) {
