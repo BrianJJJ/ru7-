@@ -245,7 +245,9 @@ select.input { padding-right: 28px; }
 .brand-word { margin-left: 6px; color: var(--text-2); font-weight: 500; }
 .hero .term-body { display: flex; flex-direction: column; }
 .hero-body { display: flex; flex-direction: column; flex: 1; }
-.hero-spark { flex: 1; min-height: 160px; display: flex; }
-.hero-spark .spark { height: 100%; min-height: 160px; }
+.hero-spark { flex: 0 0 auto; display: block; }
+.hero-spark .spark { height: 220px; }
+.hero-actions { margin-top: auto; padding-top: 20px; }
+.stack > .metric { padding: 0; }
 .view-meters { margin-top: 24px; gap: 14px; }
 .view-meters .progress-lbl { min-width: 6.5em; }
