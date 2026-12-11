@@ -6,7 +6,7 @@ type Variant = 'default' | 'primary' | 'danger';
 export function Button({ variant = 'default', children, className = '', ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant }) {
   return (
     <button {...rest} className={`btn btn-${variant} ${className}`}>
-      [ {typeof children === 'string' ? children.toUpperCase() : children} ]
+      <i className="br">[ </i>{typeof children === 'string' ? <span className="btn-t">{children}</span> : children}<i className="br"> ]</i>
     </button>
   );
 }

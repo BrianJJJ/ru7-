@@ -5,7 +5,7 @@ import { Prompt } from './Prompt';
 export function PageHead({ title, path, cmd, children }: { title: string; path: string; cmd: string; children?: ReactNode }) {
   return (
     <div className="page-head">
-      <h1>&gt; {title}<span className="cursor" aria-hidden>_</span></h1>
+      <h1><i className="caret">&gt; </i>{title}<span className="cursor" aria-hidden>_</span></h1>
       <Prompt path={path} cursor={false}>{cmd}</Prompt>
       {children && <p>{children}</p>}
     </div>

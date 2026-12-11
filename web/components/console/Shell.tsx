@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 import { hms } from '@/lib/format';
+import { SparkDefs } from './Spark';
 
 const NAV = [
   { href: '/', key: '1', label: '總覽', path: '~' },
@@ -27,18 +28,23 @@ export function Shell({ children }: { children: ReactNode }) {
     <>
       <header className="topbar">
         <div className="brand">
-          <span className="c-primary">&gt;</span> BULAII<span className="muted">://</span>console
+          <span className="brand-mark glass-only" aria-hidden>B</span><span className="c-primary caret">&gt;</span> BULAII<span className="muted brand-sep">://</span>console
           <span className="muted brand-sub"> crypto surveillance v0.2</span>
         </div>
         <nav className="nav" aria-label="modules">
           {NAV.map((n) => (
             <Link key={n.href} href={n.href} className={n.href === cur.href ? 'on' : ''}>
-              <span className="muted">{n.key}:</span>{n.label}
+              <span className="muted nav-key">{n.key}:</span>{n.label}
             </Link>
           ))}
           <a href="/legacy" className="nav-legacy">legacy ↗</a>
         </nav>
+        <div className="nav-extra">
+          <span className="badge badge-live"><span className="blink-dot">●</span>LIVE</span>
+          <a className="avatar" href="https://github.com/BrianJJJ" target="_blank" rel="noreferrer" aria-label="Bulaii">B</a>
+        </div>
       </header>
+      <SparkDefs />
       <main className="page">{children}</main>
       <footer className="statusbar">
         <span>[<span className="c-primary">bulaii</span>] {cur.path}</span>

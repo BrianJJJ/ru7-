@@ -7,7 +7,7 @@ interface Props { label: string; value: ReactNode; delta?: number | null; deltaL
 export function MetricTile({ label, value, delta, deltaLabel = '24h', sparkline, glow, sub }: Props) {
   return (
     <div className="metric">
-      <div className="metric-lbl">&gt; {label}</div>
+      <div className="metric-lbl"><i className="caret">&gt; </i>{label}</div>
       <div className={`metric-val ${glow ? 'glow-text' : ''}`}>{value}</div>
       {delta !== undefined && <div className="metric-delta"><Delta value={delta} /> <span className="muted">· {deltaLabel}</span></div>}
       {sparkline && <div className="metric-spark">{sparkline}</div>}

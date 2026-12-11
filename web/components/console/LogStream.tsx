@@ -10,8 +10,8 @@ export function LogStream({ lines, empty = 'no events.' }: { lines: LogLine[]; e
     <div className="log" role="log">
       {lines.map((l, i) => (
         <div className="log-line" key={l.key ?? i}>
-          <span className="log-t">[{l.t}]</span>
-          <span className={`log-lv lv-${l.level.toLowerCase()}`}>[{l.level.padEnd(4, ' ')}]</span>
+          <span className="log-t"><i className="br">[</i>{l.t}<i className="br">]</i></span>
+          <span className={`log-lv lv-${l.level.toLowerCase()}`}><i className="br">[</i>{l.level}<i className="br">{' '.repeat(4 - l.level.length)}]</i></span>
           <span className="log-msg">{l.msg}</span>
         </div>
       ))}

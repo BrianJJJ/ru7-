@@ -13,8 +13,11 @@ import { ErrLine, Loading, PageHead } from '@/components/console/PageHead';
 import Link from 'next/link';
 import { SymLink } from '@/components/console/SymLink';
 import { Spark } from '@/components/console/Spark';
+import { StatusBadge } from '@/components/console/StatusBadge';
 
 const PRIMES = ['BTC', 'ETH', 'SOL', 'TON'];
+const HERO = PRIMES[0];
+const MINORS = PRIMES.slice(1);
 const ZH: Record<string, string> = { 'Extreme Fear': '極度恐懼', Fear: '恐懼', Neutral: '中性', Greed: '貪婪', 'Extreme Greed': '極度貪婪' };
 
 export default function Overview() {
@@ -62,6 +65,38 @@ export default function Overview() {
     return out;
   }, [bn.data, bn.updatedAt, crypto.length, breadth, liquid, funding, fng.data]);
 
+  const prime = (s: string) => {
+    const sp = spotPrimes.data?.[s];
+    const fut = tmap.get(s);
+    const t = fut ?? (sp?.t ? { ...sp.t, symbol: `${s}USDT` } : undefined);
+    return { t, spot: !fut && !!sp?.t, closes: kl.data?.data?.[s] ?? sp?.closes ?? [] };
+  };
+
+  /** 觀點卡：寬度 + 恐懼貪婪 + BTC 日內位置 → 一句結論 + 條件 */
+  const view = useMemo(() => {
+    const b = tmap.get(HERO);
+    if (!b || !crypto.length) return null;
+    const lo = num(b.lowPrice), hi = num(b.highPrice), px = num(b.lastPrice);
+    const pos = hi > lo ? (px - lo) / (hi - lo) : 0.5;
+    const f = fng.data?.data?.[0] ? +fng.data.data[0].value : 50;
+    const L = fmtPrice(lo), H = fmtPrice(hi);
+    if (breadth <= 40) return {
+      tone: 'WARN' as const, tag: '偏空',
+      main: f <= 20 ? `空方主導，但情緒已到極度恐懼（${f}），留意反彈。` : `空方主導，僅 ${breadth.toFixed(0)}% 合約上漲。`,
+      cond: `BTC 站回 ${H} → 轉強；跌破 ${L} → 弱勢延續，重新評估。`,
+    };
+    if (breadth >= 60) return {
+      tone: 'OK' as const, tag: '偏多',
+      main: f >= 80 ? `多方主導，但情緒過熱（${f}），追價要小心。` : `多方主導，${breadth.toFixed(0)}% 合約上漲。`,
+      cond: `守住 BTC ${L} → 趨勢延續；失守 → 重新評估。`,
+    };
+    return {
+      tone: 'INFO' as const, tag: '拉鋸',
+      main: `多空拉鋸，BTC 位於日內區間 ${(pos * 100).toFixed(0)}%。`,
+      cond: `突破 ${H} → 偏多；跌破 ${L} → 偏空，區間內不追價。`,
+    };
+  }, [tmap, crypto.length, breadth, fng.data]);
+
   const fngNow = fng.data?.data?.[0] ? +fng.data.data[0].value : null;
   const fngSeries = (fng.data?.data ?? []).map((d) => +d.value).reverse();
 
@@ -71,44 +106,74 @@ export default function Overview() {
         先看主要標的與市場寬度，再看異動與擁擠方向。
       </PageHead>
 
-      <TerminalWindow path="~/prime" process="ticker --perp" status={pollStatus(bn)} focus source="Binance USDT-M · klines 1h×24" updatedAt={bn.updatedAt}>
-        {bn.error ? <ErrLine error={bn.error} /> : bn.loading ? <Loading /> : (
-          <div className="metric-grid">
-            {PRIMES.map((s) => {
-              const sp = spotPrimes.data?.[s];
-              const t = tmap.get(s) ?? (sp?.t ? { ...sp.t, symbol: `${s}USDT` } : undefined);
-              const closes = kl.data?.data?.[s] ?? sp?.closes ?? [];
-              return (
-                <Link key={s} href={`/token?s=${s}`} className="sym-link-tile"><MetricTile
-                  label={`${s}/USDT${!tmap.get(s) && sp?.t ? ' · SPOT' : ''}`}
-                  value={t ? fmtPrice(num(t.lastPrice)) : '—'}
-                  delta={t ? num(t.priceChangePercent) : null}
-                  sparkline={<Spark values={closes} />}
-                  sub={t ? <>L {fmtPrice(num(t.lowPrice))} · H {fmtPrice(num(t.highPrice))} · VOL {fmtUsd(num(t.quoteVolume))}</> : 'no signal'}
-                /></Link>
-              );
-            })}
-          </div>
-        )}
+      <TerminalWindow className="c-8 hero" path="~/prime" label={`${HERO} / USDT`} process="ticker --perp" status={pollStatus(bn)} focus source="Binance USDT-M · klines 1h×24" updatedAt={bn.updatedAt}>
+        {bn.error ? <ErrLine error={bn.error} /> : bn.loading ? <Loading /> : (() => {
+          const p = prime(HERO);
+          return (
+            <div className="hero-body">
+              <div className="hero-num">
+                <span className="hero-val">{p.t ? fmtPrice(num(p.t.lastPrice)) : '—'}</span>
+                <Delta value={p.t ? num(p.t.priceChangePercent) : null} />
+              </div>
+              <div className="hero-spark"><Spark values={p.closes} height={120} /></div>
+              {p.t && <div className="hero-sub muted">24h 低 {fmtPrice(num(p.t.lowPrice))} · 高 {fmtPrice(num(p.t.highPrice))} · 成交額 {fmtUsd(num(p.t.quoteVolume))}</div>}
+              <div className="btn-row hero-actions">
+                <Link href={`/token?s=${HERO}`} className="btn btn-primary"><i className="br">[ </i><span className="btn-t">開啟圖表</span><i className="br"> ]</i></Link>
+                <Link href="/quests" className="btn"><i className="br">[ </i><span className="btn-t">設定價格任務</span><i className="br"> ]</i></Link>
+              </div>
+            </div>
+          );
+        })()}
       </TerminalWindow>
 
-      <TerminalWindow className="c-7" path="~/log" process="tail -f market.log" status={pollStatus(bn)} source="Binance · alternative.me" updatedAt={bn.updatedAt}>
+      <div className="c-4 side-stack">
+        {MINORS.map((s) => {
+          const p = prime(s);
+          return (
+            <Link key={s} href={`/token?s=${s}`} className="sym-link-tile">
+              <section className="term mini">
+                <MetricTile
+                  label={`${s}/USDT${p.spot ? ' · SPOT' : ''}`}
+                  value={p.t ? fmtPrice(num(p.t.lastPrice)) : '—'}
+                  delta={p.t ? num(p.t.priceChangePercent) : null}
+                  sparkline={<Spark values={p.closes} />}
+                />
+              </section>
+            </Link>
+          );
+        })}
+      </div>
+
+      <section className="term c-4 view-card">
+        <header className="term-bar"><span className="term-title"><span className="term-label">今日觀點</span><span className="p-path glass-hide">~/view</span></span>{view && <StatusBadge status={view.tone}>{view.tag}</StatusBadge>}</header>
+        <div className="term-body">
+          {view ? (
+            <>
+              <p className="view-main">{view.main}</p>
+              <p className="view-cond">{view.cond}</p>
+            </>
+          ) : <Loading />}
+        </div>
+        <footer className="term-src">src: 市場寬度 · 恐懼貪婪 · BTC 日內區間（規則判讀，非投資建議）</footer>
+      </section>
+
+      <TerminalWindow className="c-8" path="~/log" process="tail -f market.log" status={pollStatus(bn)} source="Binance · alternative.me" updatedAt={bn.updatedAt}>
         {bn.loading ? <Loading /> : <LogStream lines={log} />}
       </TerminalWindow>
 
-      <TerminalWindow className="c-5" path="~/sentiment" process="gauge" status={pollStatus(fng)} source="alternative.me · Binance" updatedAt={fng.updatedAt}>
+      <TerminalWindow className="c-4" path="~/sentiment" process="gauge" status={pollStatus(fng)} source="alternative.me · Binance" updatedAt={fng.updatedAt}>
         <div className="stack">
-          {fngNow != null ? <Progress label="fear/greed" value={fngNow} /> : fng.error ? <ErrLine error={fng.error} /> : <Loading />}
-          <Progress label="breadth" value={breadth} />
+          {fngNow != null ? <Progress label="恐懼貪婪" value={fngNow} /> : fng.error ? <ErrLine error={fng.error} /> : <Loading />}
+          <Progress label="上漲家數" value={breadth} />
           <dl className="kv">
-            <dt>&gt; 30d fng</dt><dd className="c-accent"><Spark values={fngSeries} height={20} /></dd>
-            <dt>&gt; 上漲/總數</dt><dd>{up} / {crypto.length}</dd>
-            <dt>&gt; 合約總成交</dt><dd>{fmtUsd(crypto.reduce((s, t) => s + num(t.quoteVolume), 0))}</dd>
+            <dt><i className="caret">&gt; </i>30d fng</dt><dd className="c-accent"><Spark values={fngSeries} height={20} /></dd>
+            <dt><i className="caret">&gt; </i>上漲/總數</dt><dd>{up} / {crypto.length}</dd>
+            <dt><i className="caret">&gt; </i>合約總成交</dt><dd>{fmtUsd(crypto.reduce((s, t) => s + num(t.quoteVolume), 0))}</dd>
           </dl>
         </div>
       </TerminalWindow>
 
-      <TerminalWindow className="c-6" path="~/movers" process="sort -k chg | head -10" status={pollStatus(bn)} source="Binance · 24h 成交額 ≥ $5M" updatedAt={bn.updatedAt}>
+      <TerminalWindow className="c-8" path="~/movers" process="sort -k chg | head -10" status={pollStatus(bn)} source="Binance · 24h 成交額 ≥ $5M" updatedAt={bn.updatedAt}>
         <DataTable<FutTicker>
           rows={movers}
           rowKey={(r) => r.symbol}
@@ -121,7 +186,7 @@ export default function Overview() {
         />
       </TerminalWindow>
 
-      <TerminalWindow className="c-6" path="~/funding" process="rank --extreme" status={pollStatus(bn)} source="Binance premiumIndex · 成交額 ≥ $10M" updatedAt={bn.updatedAt}>
+      <TerminalWindow path="~/funding" process="rank --extreme" status={pollStatus(bn)} source="Binance premiumIndex · 成交額 ≥ $10M" updatedAt={bn.updatedAt}>
         <div className="split">
           {[
             { h: '多單擁擠', rows: funding.slice(0, 8) },

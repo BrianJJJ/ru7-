@@ -163,10 +163,10 @@ export default function TokenPage() {
           <div className="stack">
             <MetricTile label={`${sym}/USDT${market === 'spot' ? ' · SPOT' : ' · PERP'}`} value={fmtPrice(num(t.lastPrice))} delta={num(t.priceChangePercent)} sparkline={kl.data ? <Spark values={kl.data} /> : undefined} sub={<>L {fmtPrice(num(t.lowPrice))} · H {fmtPrice(num(t.highPrice))}</>} />
             <dl className="kv">
-              <dt>&gt; 24h vol</dt><dd>{fmtUsd(num(t.quoteVolume))}</dd>
-              <dt>&gt; funding</dt><dd>{frPct != null ? <Delta value={frPct} digits={4} /> : <span className="muted">— spot</span>}</dd>
-              <dt>&gt; oi</dt><dd>{oiRow ? fmtUsd(oiRow.oiValue) : <span className="muted">—</span>}</dd>
-              <dt>&gt; oi 4h</dt><dd>{oiRow ? <Delta value={oiRow.oiChg} /> : <span className="muted">—</span>}</dd>
+              <dt><i className="caret">&gt; </i>24h vol</dt><dd>{fmtUsd(num(t.quoteVolume))}</dd>
+              <dt><i className="caret">&gt; </i>funding</dt><dd>{frPct != null ? <Delta value={frPct} digits={4} /> : <span className="muted">— spot</span>}</dd>
+              <dt><i className="caret">&gt; </i>oi</dt><dd>{oiRow ? fmtUsd(oiRow.oiValue) : <span className="muted">—</span>}</dd>
+              <dt><i className="caret">&gt; </i>oi 4h</dt><dd>{oiRow ? <Delta value={oiRow.oiChg} /> : <span className="muted">—</span>}</dd>
             </dl>
             {lsG?.long != null && <Progress label="散戶多方占比" value={lsG.long * 100} />}
             {lsK?.long != null && <Progress label="主動買占比" value={lsK.long * 100} />}
@@ -190,7 +190,7 @@ export default function TokenPage() {
             {[['散戶帳戶比', lsG], ['大戶持倉比', lsT], ['主動買賣比', lsK]].map(([k, v]) => {
               const s = v as ReturnType<typeof lsSummary>;
               return [
-                <dt key={`${k}t`}>&gt; {k as string}</dt>,
+                <dt key={`${k}t`}><i className="caret">&gt; </i>{k as string}</dt>,
                 <dd key={`${k}d`}>{s ? <>{s.ratio.toFixed(2)} <span className="muted small">{s.ratio >= s.prev ? '▲' : '▼'}{s.prev.toFixed(2)}</span> <span className="c-accent kv-spark"><Spark values={s.spark} height={16} /></span></> : <span className="muted">—</span>}</dd>,
               ];
             })}

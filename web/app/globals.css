@@ -163,3 +163,23 @@ h2, .t-h2 { font-size: 20px; line-height: 28px; font-weight: 600; margin: 0; }
 @media (max-width: 720px) { .tv-wrap { height: 420px; } }
 .sym-form { display: flex; gap: var(--s2); align-items: center; flex-wrap: wrap; }
 .ext-links { display: flex; gap: var(--s4); flex-wrap: wrap; font-size: 12px; line-height: 16px; }
+
+/* ══ 主題切換用：Console 版顯示終端機符號，Glass 版隱藏 ══ */
+.caret, .br { font-style: normal; }
+.btn-t { text-transform: uppercase; }
+.term-label, .nav-extra, .spark-area, .glass-only { display: none; }
+.spark-line { stroke: currentColor; }
+
+/* ══ 總覽：主卡／小卡／觀點卡（各主題共用骨架） ══ */
+.hero-num { display: flex; align-items: baseline; gap: var(--s4); flex-wrap: wrap; }
+.hero-val { font-size: 48px; line-height: 52px; font-weight: 700; }
+.hero-spark { color: var(--accent); margin: var(--s4) 0 var(--s2); }
+.hero-spark .spark { height: 120px; }
+.hero-actions { margin: var(--s4) 0 0; }
+a.btn { display: inline-block; color: inherit; text-decoration: none; }
+a.btn-primary { color: #05080a; }
+.side-stack { display: grid; gap: var(--s4); align-content: start; }
+.mini .metric { border: 0; }
+.view-card .term-label { display: inline; }
+.view-main { font-size: 16px; line-height: 24px; font-weight: 700; margin: 0 0 var(--s2); }
+.view-cond { margin: 0; color: var(--muted); }

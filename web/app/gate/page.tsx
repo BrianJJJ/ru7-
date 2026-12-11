@@ -85,10 +85,10 @@ export default function GatePage() {
         {liq.error ? <ErrLine error={liq.error} /> : !L ? <Loading /> : (
           <div className="stack">
             <dl className="kv">
-              <dt>&gt; 現價</dt><dd className="c-accent">{fmtPrice(L.price)}</dd>
-              <dt>&gt; 下方 5% 多單爆倉</dt><dd className="down">▼ {fmtUsd(L.near.long5)}</dd>
-              <dt>&gt; 上方 5% 空單爆倉</dt><dd className="up">▲ {fmtUsd(L.near.short5)}</dd>
-              <dt>&gt; 下方 10% / 上方 10%</dt><dd>{fmtUsd(L.near.long10)} / {fmtUsd(L.near.short10)}</dd>
+              <dt><i className="caret">&gt; </i>現價</dt><dd className="c-accent">{fmtPrice(L.price)}</dd>
+              <dt><i className="caret">&gt; </i>下方 5% 多單爆倉</dt><dd className="down">▼ {fmtUsd(L.near.long5)}</dd>
+              <dt><i className="caret">&gt; </i>上方 5% 空單爆倉</dt><dd className="up">▲ {fmtUsd(L.near.short5)}</dd>
+              <dt><i className="caret">&gt; </i>下方 10% / 上方 10%</dt><dd>{fmtUsd(L.near.long10)} / {fmtUsd(L.near.short10)}</dd>
             </dl>
             <Progress label="long side" value={longShare} />
             <div className="split">
