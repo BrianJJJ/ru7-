@@ -20,7 +20,7 @@ export function TerminalWindow({ path, process, status, statusText, focus, sourc
       <header className="term-bar">
         <span className="term-ctrl" aria-hidden>[-][□][×]</span>
         <span className="term-title">
-          <span className="p-user">bulaii@ru7</span>:<span className="p-path">{path}</span>
+          <span className="p-user">bulaii@console</span>:<span className="p-path">{path}</span>
           <span className="muted"> — {process}</span>
         </span>
         {status && <StatusBadge status={status}>{statusText}</StatusBadge>}

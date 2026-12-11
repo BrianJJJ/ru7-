@@ -78,7 +78,7 @@ export default function GatePage() {
         )}
       </TerminalWindow>
 
-      <TerminalWindow className="c-5" path="~/gate/liqmap" process={`liqmap --symbol ${liqSym}`} status={pollStatus(liq)} source="RU7 模型估算（非精確帳本）· Binance 1h×500" updatedAt={liq.updatedAt}>
+      <TerminalWindow className="c-5" path="~/gate/liqmap" process={`liqmap --symbol ${liqSym}`} status={pollStatus(liq)} source="模型估算（非精確帳本）· Binance 1h×500" updatedAt={liq.updatedAt}>
         <div className="btn-row">
           {(['BTC', 'ETH', 'SOL'] as const).map((x) => <Button key={x} className={x === liqSym ? 'on' : ''} onClick={() => setLiqSym(x)}>{x}</Button>)}
         </div>

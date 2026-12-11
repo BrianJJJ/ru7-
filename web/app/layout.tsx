@@ -6,7 +6,7 @@ import './theme-line.css';
 
 export const metadata: Metadata = {
   title: 'BULAII://console · 加密貨幣監控',
-  description: '布萊的終端機風格加密市場監控台，資料來自 RU7 Dashboard 開源後端。',
+  description: '布萊的終端機風格加密市場監控台，即時資料來自 Binance、Hyperliquid、Polymarket 等公開來源。',
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

@@ -42,7 +42,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <main className="page">{children}</main>
       <footer className="statusbar">
         <span>[<span className="c-primary">bulaii</span>] {cur.path}</span>
-        <span className="muted">僅供參考，不構成投資建議 · backend: RU7 Dashboard (AGPL-3.0)</span>
+        <span className="muted">僅供參考，不構成投資建議 · <a href="https://github.com/BrianJJJ/ru7-" target="_blank" rel="noreferrer" className="muted">source (AGPL-3.0) ↗</a></span>
         <span className="num">TPE {clock}</span>
       </footer>
     </>

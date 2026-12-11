@@ -1,6 +1,6 @@
 # BULAII://console — 前端（Next.js）
 
-布萊的終端機風格（Console UI）加密市場監控台。後端沿用 repo 根目錄的 `api/*`（原 RU7 Dashboard，未修改）。
+布萊的終端機風格（Console UI）加密市場監控台。後端沿用 repo 根目錄的 `api/*`（上游開源專案，AGPL-3.0，未修改）。
 
 ![總覽](../docs/console/overview.png)
 

@@ -1,4 +1,4 @@
-// 型別化 API 層：資料全部來自 repo 根目錄 api/*.js（原 RU7 後端，未修改）
+// 型別化 API 層：資料全部來自 repo 根目錄 api/*.js（上游開源後端，AGPL-3.0，未修改）
 const BASE = (process.env.NEXT_PUBLIC_API_BASE ?? '').replace(/\/+$/, '');
 
 export async function getJSON<T>(path: string): Promise<T> {
