@@ -1,0 +1,6 @@
+{
+  "private": true,
+  "type": "module",
+  "description": "api/ 與 server/ 都是 ESM；明確宣告，讓 Vercel 的 router 能以原生 ESM 動態載入 api/_handlers/*",
+  "engines": { "node": ">=22" }
+}

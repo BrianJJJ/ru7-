@@ -1,0 +1,100 @@
+/* ══ BULAII Console · LINE 版 ══
+   線條簡約：拿掉色塊與外框，只留 1px 髮絲線與留白。
+   載入順序在 globals.css 之後；刪掉 layout.tsx 的 import 即可回到原版。 */
+:root {
+  --line: #142026;          /* 髮絲線 */
+  --line-mid: #22343b;
+  --line-strong: #3b5a63;
+  --muted: #6f8a7f;
+}
+html, body { font-weight: 400; }
+body { letter-spacing: 0.01em; }
+h1, .t-h1 { font-weight: 500; letter-spacing: -0.01em; }
+:focus-visible { box-shadow: none; outline: 1px solid var(--primary); outline-offset: 2px; }
+
+/* Shell：透明頂列，一條底線；導覽改底線標示 */
+.topbar { background: var(--bg-000); padding: var(--s3) var(--s6); }
+.brand { font-weight: 500; letter-spacing: 0.12em; }
+.nav { gap: var(--s4); }
+.nav a { padding: var(--s1) 0; border: 0; border-bottom: 1px solid transparent; color: var(--muted); }
+.nav a:hover { background: none; color: var(--text); }
+.nav a.on { background: none; border-color: var(--primary); color: var(--text); }
+.nav a.on::before { content: ''; }
+.page { gap: var(--s8) var(--s6); padding-top: var(--s8); }
+.statusbar { background: var(--bg-000); color: var(--muted); }
+
+.page-head { gap: var(--s1); padding-bottom: var(--s4); border-bottom: 1px solid var(--line); }
+.page-head h1 { font-size: 32px; line-height: 40px; }
+
+/* TerminalWindow：無底色無外框，標題列變成一行 label + 頂線 */
+.term { background: transparent; border: 0; border-top: 1px solid var(--line-mid); }
+.term-focus { border-color: var(--primary); box-shadow: none; }
+.term-bar { background: transparent; border: 0; padding: var(--s2) 0 var(--s3); }
+.term-ctrl { display: none; }
+.term-title { font-size: 11px; letter-spacing: 0.08em; }
+.term-title .p-user { color: var(--muted); }
+.term-body { padding: 0; }
+.term-src { border-top: 0; padding: var(--s3) 0 0; font-size: 11px; opacity: 0.8; }
+
+/* Badge：無框，只有字與點 */
+.badge { border: 0; padding: 0; font-weight: 500; }
+.badge-ok { background: none; }
+
+/* Button：細框、透明；選中只換字色與底線 */
+.btn { border: 1px solid var(--line-mid); border-radius: 0; font-weight: 500; padding: 2px var(--s3); color: var(--muted); }
+.btn:hover { background: none; color: var(--text); border-color: var(--line-strong); }
+.btn.on { background: none; color: var(--primary); border-color: var(--line-mid); box-shadow: inset 0 -1px 0 var(--primary); }
+.btn-primary { background: none; color: var(--primary); border-color: var(--primary); }
+.btn-primary:hover { background: var(--primary-dim); filter: none; color: var(--primary); border-color: var(--primary); }
+.btn-row { gap: var(--s1); margin-bottom: var(--s4); }
+
+/* Input：只留底線 */
+.input { background: transparent; border: 0; border-bottom: 1px solid var(--line-strong); border-radius: 0; padding: 2px 0; }
+.input:focus { outline: none; border-color: var(--primary); }
+
+/* MetricTile：拿掉卡片，用直線分隔 */
+.metric-grid { gap: 0; }
+.metric { background: none; border: 0; border-left: 1px solid var(--line); padding: var(--s1) var(--s6) var(--s2); }
+.metric-grid > :first-child .metric, .metric-grid > .metric:first-child { border-left: 0; padding-left: 0; }
+.metric-lbl { font-weight: 500; }
+.metric-val { font-weight: 300; font-size: 32px; line-height: 40px; }
+.glow-text { text-shadow: none; }
+.metric-spark { opacity: 0.85; }
+@media (max-width: 1024px) {
+  .metric-grid { gap: var(--s4) 0; }
+  .metric-grid > :nth-child(odd) .metric, .metric-grid > .metric:nth-child(odd) { border-left: 0; padding-left: 0; }
+}
+.sym-link-tile:hover .metric { background: none; border-color: var(--line); }
+.sym-link-tile:hover .metric-val { color: var(--primary); }
+
+/* DataTable：無表頭底色，實線髮絲分隔 */
+.dt th { background: none; border-bottom: 1px solid var(--line-mid); padding: var(--s2) var(--s3) var(--s2) 0; font-weight: 500; }
+.dt td { border-bottom: 1px solid var(--line); padding: var(--s2) var(--s3) var(--s2) 0; }
+.dt th.r, .dt td.r { padding-right: 0; padding-left: var(--s3); }
+.dt td.sym { font-weight: 500; }
+.dt tbody tr:hover td { background: none; color: var(--text); }
+.dt tbody tr:hover td.sym { color: var(--primary); }
+.dt tbody tr:last-child td { border-bottom: 0; }
+
+/* Progress：方塊字改成 1px 細線軌（字元仍在 DOM，給螢幕閱讀器） */
+.progress { align-items: center; }
+.progress-done, .progress-todo { font-size: 0; line-height: 0; height: 1px; display: inline-block; }
+.progress-track { flex: 1; position: relative; height: 1px; background: var(--line-mid); min-width: 80px; }
+.progress-fill { position: absolute; left: 0; top: -1px; height: 3px; background: var(--primary); }
+.progress-fill.warn { background: var(--warn); }
+
+/* 其他 */
+.kv { gap: var(--s1) var(--s6); }
+.sub-h { font-weight: 500; }
+.tv-wrap { border: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.log { gap: var(--s1); }
+.log-lv { font-weight: 500; }
+
+/* Spark：1px 折線 */
+.spark { display: block; width: 100%; overflow: visible; }
+.metric-spark { color: var(--accent); margin-top: var(--s2); }
+.kv dd .spark { max-width: 220px; }
+.kv-spark { display: inline-block; width: 120px; vertical-align: middle; margin-left: var(--s2); }
+.progress-pct { min-width: 4ch; text-align: right; }
+.progress-lbl { min-width: 12ch; }
+.stack > .metric { border-left: 0; padding-left: 0; }

@@ -1,0 +1,38 @@
+# DigitalOcean App Platform 規格。用法：
+#   doctl apps create --spec .do/app.yaml        （第一次）
+#   doctl apps update <APP_ID> --spec .do/app.yaml
+# 或在 DO 後台 Create App → GitHub → 選這個 repo，App Platform 會自動讀 Dockerfile。
+name: bulaii-console
+region: sgp
+services:
+  - name: web
+    github:
+      repo: BrianJJJ/ru7-
+      branch: feat/hunter-frontend   # PR 合併後改成 main
+      deploy_on_push: true
+    dockerfile_path: Dockerfile
+    http_port: 8080
+    instance_count: 1
+    instance_size_slug: apps-s-1vcpu-0.5gb
+    health_check:
+      http_path: /
+    envs:
+      # 全部選填；沒設定的資料源會顯示「未配置」，其他頁面照常運作
+      - key: CG_API_KEY
+        scope: RUN_TIME
+        type: SECRET
+      - key: ETHERSCAN_API_KEY
+        scope: RUN_TIME
+        type: SECRET
+      - key: SOSOVALUE_API_KEY
+        scope: RUN_TIME
+        type: SECRET
+      - key: DEEPSEEK_API_KEY
+        scope: RUN_TIME
+        type: SECRET
+      - key: XAI_API_KEY
+        scope: RUN_TIME
+        type: SECRET
+      - key: TWITTER_TOKEN
+        scope: RUN_TIME
+        type: SECRET

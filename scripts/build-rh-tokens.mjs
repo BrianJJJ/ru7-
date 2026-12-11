@@ -1,4 +1,4 @@
-// 生成 Robinhood 链代币数据库：api/_rh-tokens.json
+// 生成 Robinhood 链代币数据库：api/_handlers/_rh-tokens.json
 //
 // 为什么要自己攒一份：这条链没有一个源是全的，而且仿盘极多 ——
 //   · CoinGecko 有全量身份（769 个）但对多链币给全网数字，且不含链上新发的币
@@ -12,7 +12,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const OUT = path.join(import.meta.dirname, '..', 'api', '_rh-tokens.js');
+const OUT = path.join(import.meta.dirname, '..', 'api', '_handlers', '_rh-tokens.js');
 const DRY = process.argv.includes('--dry');
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0 Safari/537.36';
 
