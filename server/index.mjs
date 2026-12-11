@@ -230,11 +230,14 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-// ── crons：只支援「每 N 分鐘」這種簡單排程，與 vercel.json 現有設定相符 ──
+// ── crons ──
 for (const c of VC.crons || []) {
+  // 支援「*/N * * * *」（每 N 分鐘）與「M H * * *」（每天固定時間，UTC）
   const m = /^\*\/(\d+) \* \* \* \*$/.exec(c.schedule);
-  if (!m) { console.warn(`[cron] 不支援的排程 ${c.schedule}，略過 ${c.path}`); continue; }
-  const every = +m[1] * 60_000;
+  const d = /^(\d+) (\d+) \* \* \*$/.exec(c.schedule);
+  if (!m && !d) { console.warn(`[cron] 不支援的排程 ${c.schedule}，略過 ${c.path}`); continue; }
+  // 自架不受 Vercel Hobby 每日一次的限制：每日排程改成每 30 分鐘跑一次，維持原專案的更新頻率
+  const every = m ? +m[1] * 60_000 : +(process.env.CRON_DAILY_EVERY_MIN || 30) * 60_000;
   setInterval(() => {
     fetch(`http://127.0.0.1:${PORT}${c.path}`, { headers: process.env.CRON_SECRET ? { Authorization: `Bearer ${process.env.CRON_SECRET}` } : {} })
       .then((r) => console.log(`[cron] ${c.path} → ${r.status}`))
